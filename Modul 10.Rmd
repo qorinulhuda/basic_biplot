@@ -1,0 +1,111 @@
+---
+title: "Modul 10"
+author: "Zulhan Andika Asyraf"
+date: '2022-09-06'
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Biplot Analisis Faktor
+```{r}
+library(readxl)
+jatim <- read_excel("Data Modul 10.xlsx", sheet = "Contoh")
+jatim
+jatim2 <- jatim[,-1] #membuang variable yang bukan numeric di kolom 1
+
+library(psych)
+library(GPArotation)
+```
+
+Analisis Faktor metode Komponen Utama
+```{r}
+fa1 <- fa(jatim2, nfactors=2, fm="pa", scores=TRUE) # factor analysis 2 common factor
+fa1
+```
+
+Biplot
+```{r}
+biplot(fa1, labels=rownames(jatim2))
+```
+
+# Biplot Analisis Korespondensi
+```{r}
+library(FactoMineR)
+library(factoextra)
+library(ggplot2)
+
+data(housetasks)
+housetasks
+```
+
+Plot data
+```{r}
+library(gplots)
+# 1. convert data "housetasks" menjadi sebuah tabel
+data1 <- as.table(as.matrix(housetasks))
+# 2. membuat plot
+balloonplot(t(data1), main ="Tugas Rumah", xlab ="", ylab="",
+            label = FALSE, show.margins = FALSE,dotsize=4, text.size=0.5)
+```
+
+Analisis Korespondensi
+```{r}
+an.ca <- CA(housetasks, graph = FALSE)
+print(an.ca)
+summary(an.ca)
+```
+
+Nilai Kritis (Chi-square tabel)
+```{r}
+df1 <- (nrow(housetasks) - 1) * (ncol(housetasks) - 1)
+qchisq(1-0.05,df=df1)
+```
+
+Scree Plot (menentukan banyaknya dimensi)
+```{r}
+fviz_screeplot(an.ca,addlabels = TRUE) +
+  geom_hline(yintercept=33.33, linetype=2, color="red")
+```
+
+Biplot Simetris
+```{r}
+library(Rcpp)
+# repel= TRUE untuk menghindari text tumpang tindih(running lambat jika titiknya banyak)
+fviz_ca_biplot(an.ca, repel = F)
+```
+
+Biplot Asimetris Baris
+```{r}
+#"rowprincipal": kolom direpresentasikan dalam ruang baris
+fviz_ca_biplot(an.ca, 
+               map ="rowprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+Biplot Asimetris Kolom
+```{r}
+#"colprincipal": baris direpresentasikan dalam ruang kolom
+fviz_ca_biplot(an.ca, 
+               map ="colprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+Biplot Kontribusi Baris
+```{r}
+#Biplot kontribusi setiap kategori Baris terhadap pembentukan Dimensi
+fviz_ca_biplot(an.ca, map ="colgreen", arrow = c(TRUE, FALSE), repel = F)
+```
+
+Biplot Kontribusi Kolom
+```{r}
+#Biplot kontribusi setiap kategori Kolom terhadap Dimensi
+fviz_ca_biplot(an.ca, map ="rowgreen", arrow = c(FALSE, TRUE), repel = F)
+```
+
+Nilai Kontribusi Setiap Dimensi
+```{r}
+# Dimension description
+deskripsi.dimensi <- dimdesc(an.ca, axes = c(1,2))
+deskripsi.dimensi
+```

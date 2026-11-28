@@ -1,0 +1,470 @@
+---
+title: 'Praktikum 10 APG : Korespondensi dan Biplot'
+author: "Qorinul Huda"
+date: "2022-11-08"
+#output: html_document
+output: rmdformats::readthedown
+---
+
+<marquee width="800" height="40">Terkadang Ambisi Tinggi dapat Menjatuhkan ke Jurang Terdalam, Lakukan versi terbaik dan Tetaplah Bersyukur</marquee>
+
+
+<div><img src="foto.jpeg" width="100"  alt="My Image" /></div>
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
+```
+
+# _Pengantar_ {.tabset .tabset-fade .tabset-pills}
+
+<h4>Materi 1 Summary Analisis Korespondensi dan Biplot</h4>
+<iframe src="Summary_Korespondensi_protected.pdf" width="800" height="400"></iframe>
+<figcaption>!! Password is required to open pdf.</figcaption>
+<a href="https://api.whatsapp.com/send/?phone=6288217014353&text&type=phone_number&app_absent=0/?text=Pasword" target="_blank">Chat me untuk Pasword</a>
+
+# _Penerapan 1_ {.tabset .tabset-fade .tabset-pills}
+
+## 1. Load Dataset
+
+```{r}
+kores = matrix(c(5,5,30,5,25,5,15,5,5,15,5,0),nrow = 4,byrow = TRUE)
+dimnames(kores)=list(c("MerkA","MerkB","MerkC","MerkD"),c("Region1","Region2","Region3"))
+names(dimnames(kores))=c("Pasta Gigi","Daerah")
+kores
+```
+
+## 2. Melihat Chi-Square
+
+![](1.png)
+
+![](2.png)
+
+![](3.png)
+
+```{r}
+chisq.test(kores)
+```
+
+## 3. Matriks Profil Baris
+
+![](4.png)
+
+```{r}
+prop.table(kores,1)
+```
+
+## 4. Matriks Profil Kolom
+
+![](5.png)
+
+```{r}
+prop.table(kores,2)
+```
+
+## 5. Hasil Inersia
+
+```{r}
+library(ca)
+fit=ca(kores)
+fit
+```
+
+## 6. Analisis Tabel Kontingensi
+
+## 7. Kontribusi Baris
+
+## 8. Kontribusi Kolom
+
+```{r}
+summary(fit)
+```
+
+## 9. Plot Analisis Korespondensi
+
+```{r}
+plot(fit, mass = TRUE, contrib = "absolute", map="rowgreen")
+```
+
+![](6.png)
+
+# _Penerapan 2_ {.tabset .tabset-fade .tabset-pills}
+
+## 1. Prosedur Biplot
+
+![](7.png)
+
+![](8.png)
+
+![](9.png)
+
+Saat ini sudah banyak bank indonesia.Semakin banyak yang beroperasi,akan meningkatkan suatu persaingan di antara mereka.Persaingan untuk menarik pasar dilakukan dengan berbagai cara baik dalam bentuk fasilitas yang diberikan,hadiah,pelayan,lokasi,dan penggunan ATM.Untuk mengantisipasi persaingan ini pihak bank terkait perlu mengetahui posisi pesaing mereka.Berikut ini adalah rata-rata nilai yang diberikan responden :
+
+![](10.png)
+
+## 2. Matriks X data
+
+```{r}
+library(readxl)
+Data1 <- read_excel("Data10.xlsx")
+Data1
+mdata1 = matrix(c(Data1$Fasilitas,Data1$Hadiah,Data1$Pelayanan,Data1$Lokasi,Data1$ATM),8,5)
+mdata1
+```
+
+## 3. Transformasi nilai X terhadap nilai tengahnya
+
+### Cara 1
+
+```{r}
+rata = matrix(c(colMeans(mdata1)),5,1)
+rata
+satu = matrix(c(rep(1,8)),1,8)
+satu
+mrat = rata %*% satu
+X = mdata1 - t(mrat)
+X
+```
+
+### Cara 2
+
+```{r}
+biplot1=scale(mdata1,center = TRUE, scale = FALSE)
+biplot1
+```
+
+
+## 4. Matrix X'X
+
+```{r}
+sq = t(X) %*% X
+sq
+```
+
+## 5. Nilai eigen dari sq
+
+```{r}
+eigen(sq)
+```
+
+## 6. Menentukan matriks L, A, dan U dengan metode Singular Value Decomposition (SVD)
+
+```{r}
+# Matriks L
+
+L = diag(sqrt(eigen(sq)$values))
+L
+
+# Matriks A
+
+A = matrix(c(eigen(sq)$vectors),5,5)
+A
+
+# Matriks U
+U = X%*%A%*%solve(L)
+U
+```
+![](11.png)
+
+```{r}
+G = U
+G
+H = A %*% L
+H
+```
+
+## 7.  Mengambil 2 kolom pertama dari masing-masing matriks G dan H
+
+```{r}
+G = G[,1:2]
+G
+H = H[,1:2]
+H
+```
+
+## 8. Keragaman yang diterangkan oleh biplot
+
+![](12.png)
+
+## 9. Membuat biplot dengan menggunakan princomp (PCA) 
+
+```{r}
+model1 = princomp(mdata1,cor = T)
+summary(model1)
+biplot(model1)
+```
+
+![](13.png)
+
+```{r}
+model2 = princomp(mdata1,scale = T)
+summary(model2)
+biplot(model2)
+```
+
+## 10. Dengan fungsi svd
+
+```{r}
+y = svd(biplot1)
+y
+L = diag(y$d)
+L
+A = y$v
+A
+U = y$u
+U
+G = U
+H = A %*%L
+H
+G2 = G[,1:2]
+H2 = H[,1:2]
+G2
+H2
+biplot(G2,H2)
+```
+
+
+# _Penerapan 3_ {.tabset .tabset-fade .tabset-pills}
+
+```{r}
+library(readxl)
+jatim <- read_excel("Data Modul 10.xlsx", sheet = "Contoh")
+jatim
+jatim2 <- jatim[,-1] #membuang variable yang bukan numeric di kolom 1
+
+library(psych)
+library(GPArotation)
+```
+
+## 1. Analisis Faktor metode Komponen Utama
+
+```{r}
+fa1 <- fa(jatim2, nfactors=2, fm="pa", scores=TRUE) # factor analysis 2 common factor
+fa1
+```
+
+## 2. Biplot
+
+```{r}
+biplot(fa1, labels=rownames(jatim2))
+```
+
+## 3. Biplot Analisis Korespondensi
+
+```{r}
+library(FactoMineR)
+library(factoextra)
+library(ggplot2)
+
+data(housetasks)
+housetasks
+```
+
+## 4. Plot data
+
+```{r}
+library(gplots)
+# 1. convert data "housetasks" menjadi sebuah tabel
+data1 <- as.table(as.matrix(housetasks))
+# 2. membuat plot
+balloonplot(t(data1), main ="Tugas Rumah", xlab ="", ylab="",
+            label = FALSE, show.margins = FALSE,dotsize=4, text.size=0.5)
+```
+
+## 5. Analisis Korespondensi
+
+```{r}
+an.ca <- CA(housetasks, graph = FALSE)
+print(an.ca)
+summary(an.ca)
+```
+
+## 6. Nilai Kritis (Chi-square tabel)
+
+```{r}
+df1 <- (nrow(housetasks) - 1) * (ncol(housetasks) - 1)
+qchisq(1-0.05,df=df1)
+```
+
+## 7. Scree Plot (menentukan banyaknya dimensi)
+
+```{r}
+fviz_screeplot(an.ca,addlabels = TRUE) +
+  geom_hline(yintercept=33.33, linetype=2, color="red")
+```
+
+## 8. Biplot Simetris
+
+```{r}
+library(Rcpp)
+# repel= TRUE untuk menghindari text tumpang tindih(running lambat jika titiknya banyak)
+fviz_ca_biplot(an.ca, repel = F)
+```
+
+## 9. Biplot Asimetris Baris
+
+```{r}
+#"rowprincipal": kolom direpresentasikan dalam ruang baris
+fviz_ca_biplot(an.ca, 
+               map ="rowprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+## 10. Biplot Asimetris Kolom
+
+```{r}
+#"colprincipal": baris direpresentasikan dalam ruang kolom
+fviz_ca_biplot(an.ca, 
+               map ="colprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+## 11. Biplot Kontribusi Baris
+
+```{r}
+#Biplot kontribusi setiap kategori Baris terhadap pembentukan Dimensi
+fviz_ca_biplot(an.ca, map ="colgreen", arrow = c(TRUE, FALSE), repel = F)
+```
+
+## 12. Biplot Kontribusi Kolom
+
+```{r}
+#Biplot kontribusi setiap kategori Kolom terhadap Dimensi
+fviz_ca_biplot(an.ca, map ="rowgreen", arrow = c(FALSE, TRUE), repel = F)
+```
+
+## 13. Nilai Kontribusi Setiap Dimensi
+
+```{r}
+# Dimension description
+deskripsi.dimensi <- dimdesc(an.ca, axes = c(1,2))
+deskripsi.dimensi
+```
+
+# _Penugasan Modul Praktikum_ {.tabset .tabset-fade .tabset-pills}
+
+# Nomor 1
+
+### Data
+
+```{r}
+library(psych)
+library(GPArotation)
+library(readxl)
+papua <- read_excel("Data Modul 10.xlsx", sheet = "Penugasan 1")
+papua
+papua <- papua[,-1]
+```
+
+## Summary data
+
+```{r}
+summary(papua)
+```
+
+## Analisis Faktor
+
+```{r}
+fac <- fa(papua, nfactors = 2, fm = "pa", scores = TRUE)
+fac
+```
+
+## Biplot
+
+```{r}
+biplot(fac, labels = rownames(papua))
+```
+
+# Nomor 2
+
+```{r}
+library(FactoMineR)
+library(factoextra)
+library(ggplot2)
+
+jateng <- as.data.frame(read_excel("Data Modul 10.xlsx", sheet = "Penugasan 2"))
+rownames(jateng) <- jateng$Pendidikan
+jateng <- jateng[,-1]
+jateng
+```
+
+### Plot data
+
+```{r}
+library(gplots)
+# 1. convert data "jateng" menjadi sebuah tabel
+data1 <- as.table(as.matrix(jateng))
+# 2. membuat plot
+balloonplot(t(data1), main ="Pekerjaan dan Pendidikan", xlab ="", ylab="",
+            label = FALSE, show.margins = FALSE,dotsize=4, text.size=0.5)
+```
+
+## Analisis Korespondensi
+
+```{r}
+an.ca <- CA(jateng, graph = FALSE)
+print(an.ca)
+summary(an.ca)
+```
+
+## Nilai Kritis (Chi-square tabel)
+
+```{r}
+df1 <- (nrow(jateng) - 1) * (ncol(jateng) - 1)
+qchisq(1-0.05,df=df1)
+```
+
+## Scree Plot (menentukan banyaknya dimensi)
+
+```{r}
+fviz_screeplot(an.ca,addlabels = TRUE) +
+  geom_hline(yintercept=25, linetype=2, color="red")
+```
+
+## Biplot Simetris
+
+```{r}
+library(Rcpp)
+# repel= TRUE untuk menghindari text tumpang tindih(running lambat jika titiknya banyak)
+fviz_ca_biplot(an.ca, repel = F)
+```
+
+## Biplot Asimetris Baris
+
+```{r}
+#"rowprincipal": kolom direpresentasikan dalam ruang baris
+fviz_ca_biplot(an.ca, 
+               map ="rowprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+## Biplot Asimetris Kolom
+
+```{r}
+#"colprincipal": baris direpresentasikan dalam ruang kolom
+fviz_ca_biplot(an.ca, 
+               map ="colprincipal", arrow = c(TRUE, TRUE), repel = F)
+```
+
+## Biplot Kontribusi Baris
+
+```{r}
+#Biplot kontribusi setiap kategori Baris terhadap pembentukan Dimensi
+fviz_ca_biplot(an.ca, map ="colgreen", arrow = c(TRUE, FALSE), repel = F)
+```
+
+## Biplot Kontribusi Kolom
+
+```{r}
+#Biplot kontribusi setiap kategori Kolom terhadap Dimensi
+fviz_ca_biplot(an.ca, map ="rowgreen", arrow = c(FALSE, TRUE), repel = F)
+```
+
+## Nilai Kontribusi Setiap Dimensi
+
+```{r}
+# Dimension description
+deskripsi.dimensi <- dimdesc(an.ca, axes = c(1,2))
+deskripsi.dimensi
+```
+
+
+
+
+
+
